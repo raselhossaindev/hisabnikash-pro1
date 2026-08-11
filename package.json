@@ -1,0 +1,9 @@
+{
+  "name": "hisabnikash-pro",
+  "version": "1.0.0",
+  "description": "Premium Bengali personal finance and Islamic finance PWA.",
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 8080"
+  }
+}

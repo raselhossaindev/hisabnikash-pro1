@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0F3D24">
+  <meta name="description" content="ব্যক্তিগত ও ইসলামিক অর্থায়নের অ্যাপ — আয়, ব্যয়, দেনা-পাওনা, যাকাত ও লক্ষ্য ট্র্যাকার।">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="হিসাবনিকাশ">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.svg">
+  <title>হিসাবনিকাশ</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- SPLASH SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="splash" id="splash" role="status" aria-label="Loading">
+    <div class="splash-logo" aria-hidden="true">💰</div>
+    <div class="splash-name">হিসাবনিকাশ</div>
+    <div class="splash-loader" aria-hidden="true">
+      <div></div><div></div><div></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- PIN SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="pin-screen" id="pin-screen" role="dialog" aria-modal="true" aria-label="পিন লগইন">
+    <div class="pin-content">
+      <div class="pin-logo" aria-hidden="true">💰</div>
+      <div class="pin-title">
+        <h1>হিসাবনিকাশ</h1>
+        <p>পিন: ১২৩৪</p>
+      </div>
+      <div class="pin-dots" role="status" aria-label="পিন ইনপুট অবস্থা">
+        <div class="pdot" id="pd0"></div>
+        <div class="pdot" id="pd1"></div>
+        <div class="pdot" id="pd2"></div>
+        <div class="pdot" id="pd3"></div>
+      </div>
+      <div class="pin-pad" role="group" aria-label="পিন প্যাড">
+        <button class="pkey" onclick="PP('১')" aria-label="১">১</button>
+        <button class="pkey" onclick="PP('২')" aria-label="২">২</button>
+        <button class="pkey" onclick="PP('৩')" aria-label="৩">৩</button>
+        <button class="pkey" onclick="PP('৪')" aria-label="৪">৪</button>
+        <button class="pkey" onclick="PP('৫')" aria-label="৫">৫</button>
+        <button class="pkey" onclick="PP('৬')" aria-label="৬">৬</button>
+        <button class="pkey" onclick="PP('৭')" aria-label="৭">৭</button>
+        <button class="pkey" onclick="PP('৮')" aria-label="৮">৮</button>
+        <button class="pkey" onclick="PP('৯')" aria-label="৯">৯</button>
+        <button class="pkey ghost" aria-hidden="true">👆</button>
+        <button class="pkey" onclick="PP('০')" aria-label="০">০</button>
+        <button class="pkey ghost" onclick="PD()" aria-label="মুছুন">⌫</button>
+      </div>
+      <p class="pin-hint">🔒 সুরক্ষিত অ্যাক্সেস</p>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- TOAST CONTAINER -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="toast-wrap" id="tw" role="status" aria-live="polite"></div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- HOME SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="screen active" id="s-home" role="main">
+    <div class="app">
+
+      <!-- TOP BAR -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="topbar-menu" id="menuBtn" aria-label="মেনু">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="app-title">হিসাবনিকাশ</div>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn" onclick="go('notifications')" aria-label="নোটিফিকেশন">
+            <svg viewBox="0 0 24 24">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <div class="ndot" id="ndot"></div>
+          </button>
+          <button class="profile-btn" id="profileBtn" aria-label="প্রোফাইল">
+            <img id="profileAvatar" src="https://i.pravatar.cc/100?img=12" alt="প্রোফাইল">
+          </button>
+        </div>
+
+        <!-- Profile Menu -->
+        <div class="profile-menu" id="profileMenu">
+          <div class="profile-header">
+            <img id="profileAvatarMenu" src="https://i.pravatar.cc/100?img=12" alt="প্রোফাইল">
+            <div>
+              <strong id="profileName">ব্যবহারকারী</strong>
+              <small id="profileEmail">ব্যক্তিগত অ্যাকাউন্ট</small>
+            </div>
+          </div>
+          <div class="profile-divider"></div>
+          <button class="profile-item" onclick="editProfile()">
+            <i class="fa-regular fa-user"></i><span>প্রোফাইল</span>
+            <i class="fa-solid fa-angle-right arrow"></i>
+          </button>
+          <button class="profile-item" id="darkModeBtn">
+            <i class="fa-solid fa-moon"></i><span>ডার্ক মোড</span>
+            <i class="fa-solid fa-angle-right arrow"></i>
+          </button>
+          <button class="profile-item" onclick="go('settings')">
+            <i class="fa-solid fa-gear"></i><span>সেটিংস</span>
+            <i class="fa-solid fa-angle-right arrow"></i>
+          </button>
+          <div class="profile-divider"></div>
+          <button class="profile-item" id="logoutBtn">
+            <i class="fa-solid fa-right-from-bracket"></i><span>লগআউট</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT -->
+      <div class="scroll">
+
+        <!-- HERO CARD -->
+        <div class="hero-wrap">
+          <div class="hero-bg"></div>
+          <div class="hero-d1"></div>
+          <div class="hero-d2"></div>
+          <div class="hero-inner">
+            <div class="hero-row1">
+              <div>
+                <div class="hero-greet" id="heroGreeting">আস-সালামু আলাইকুম</div>
+                <div class="hero-uname" id="heroUserName">ব্যবহারকারী</div>
+              </div>
+              <div class="hero-chip" id="hero-date">জুন ২০২৫</div>
+            </div>
+            <div class="hero-nwlbl">মোট নেট ওয়ার্থ</div>
+            <div class="hero-nwrow">
+              <span class="hero-curr">৳</span>
+              <span class="hero-nw" id="hero-nw">০</span>
+              <span class="hero-chg up" id="hero-chg">↑ ০%</span>
+            </div>
+            <div class="hero-tip">
+              <span>💡</span>
+              <span id="hero-tip-txt">আপনার আর্থিক তথ্য লোড হচ্ছে...</span>
+            </div>
+            <div class="hero-grid">
+              <div class="hstat">
+                <div class="hstat-icon">💹</div>
+                <div class="hstat-lbl">এই মাসে আয়</div>
+                <div class="hstat-val inc-c" id="h-inc">+৳০</div>
+                <div class="hstat-sub" id="h-inc-sub">গত মাস: ৳৪৮,০০০</div>
+              </div>
+              <div class="hstat">
+                <div class="hstat-icon">💸</div>
+                <div class="hstat-lbl">এই মাসে ব্যয়</div>
+                <div class="hstat-val exp-c" id="h-exp">−৳০</div>
+                <div class="hstat-sub" id="h-exp-sub">বাজেট: ৳৪০,০০০</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Health Score -->
+        <div class="health-card">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 78 78">
+              <circle class="ring-track" cx="39" cy="39" r="31"/>
+              <circle class="ring-arc" id="health-ring" cx="39" cy="39" r="31" stroke="url(#rg)" stroke-dasharray="194.78" stroke-dashoffset="194.78"/>
+              <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2D9E5F"/>
+                <stop offset="100%" stop-color="#7ED9A0"/>
+              </linearGradient></defs>
+            </svg>
+            <div class="ring-label">
+              <div class="ring-num" id="ring-num">–</div>
+              <div class="ring-den">/১০০</div>
+            </div>
+          </div>
+          <div class="hc-body">
+            <div class="hc-title">আর্থিক স্বাস্থ্য স্কোর</div>
+            <div class="hc-desc" id="hc-desc">বিশ্লেষণ হচ্ছে…</div>
+            <div class="hc-badge" id="hc-badge"></div>
+            <div class="hc-metrics" id="hc-metrics"></div>
+          </div>
+        </div>
+
+        <!-- Smart Insights -->
+        <div class="sh"><div class="sh-title"><span class="ldot"></span>স্মার্ট পরামর্শ</div></div>
+        <div class="ins-row" id="ins-row"></div>
+
+        <!-- Quick Actions -->
+        <div class="sh"><div class="sh-title">দ্রুত কার্যক্রম</div></div>
+        <div class="qgrid">
+          <button class="qbtn" onclick="openAdd('আয়')"><div class="qico" style="background:#E0F7E9">💹</div><span class="qlbl">আয় যোগ</span></button>
+          <button class="qbtn" onclick="openAdd('ব্যয়')"><div class="qico" style="background:#FDECEA">💸</div><span class="qlbl">ব্যয় যোগ</span></button>
+          <button class="qbtn" onclick="go('debt')"><div class="qico" style="background:#E0F5F7">📊</div><span class="qlbl">দেনা-পাওনা</span></button>
+          <button class="qbtn" onclick="go('islamic')"><div class="qico" style="background:#EDE9FE">🌙</div><span class="qlbl">যাকাত</span></button>
+          <button class="qbtn" onclick="openAdd('দান')"><div class="qico" style="background:#E0F5F7">🤲</div><span class="qlbl">দান লগ</span></button>
+          <button class="qbtn" onclick="go('assets')"><div class="qico" style="background:#FDF3DC">🏦</div><span class="qlbl">সম্পদ</span></button>
+          <button class="qbtn" onclick="go('goals')"><div class="qico" style="background:#EDE9FE">🎯</div><span class="qlbl">লক্ষ্য</span></button>
+          <button class="qbtn" onclick="go('reports')"><div class="qico" style="background:#E0F5F7">📈</div><span class="qlbl">প্রতিবেদন</span></button>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="sh"><div class="sh-title">আর্থিক চিত্র</div></div>
+        <div class="sgrid">
+          <div class="scard" onclick="go('assets')">
+            <div class="stag" style="color:var(--g6)">মোট সম্পদ<span>→</span></div>
+            <div class="sval" style="color:var(--g6)" id="sc-a">৳০</div>
+            <div class="strend" style="color:var(--g5)">↑ ৳১৫,০০০ <span style="color:var(--n5);font-weight:400">এই মাসে</span></div>
+            <div class="sparkline" id="spk-a"></div>
+          </div>
+          <div class="scard" onclick="go('assets')">
+            <div class="stag" style="color:var(--red)">মোট দায়<span>→</span></div>
+            <div class="sval" style="color:var(--red)" id="sc-l">৳০</div>
+            <div class="strend" style="color:var(--g5)">↓ ৳২,২০০ <span style="color:var(--n5);font-weight:400">কমেছে</span></div>
+            <div class="sparkline" id="spk-l"></div>
+          </div>
+          <div class="scard" onclick="go('savings')">
+            <div class="stag" style="color:var(--amb)">সঞ্চয় ও বিনিয়োগ<span>→</span></div>
+            <div class="sval" style="color:var(--amb)" id="sc-sv">০%</div>
+            <div style="height:5px;background:var(--n2);border-radius:3px;margin-top:7px;overflow:hidden"><div id="sc-sv-bar" style="height:100%;border-radius:3px;background:var(--gold-m);width:0%;transition:width .8s ease"></div></div>
+            <div class="ssub" id="sc-sv-sub">৳০ সঞ্চিত</div>
+          </div>
+          <div class="scard" onclick="go('islamic')">
+            <div class="stag" style="color:var(--teal)">দান ও যাকাত<span>→</span></div>
+            <div class="sval" style="color:var(--teal)" id="sc-dn">৳০</div>
+            <div style="height:5px;background:var(--n2);border-radius:3px;margin-top:7px;overflow:hidden"><div id="sc-dn-bar" style="height:100%;border-radius:3px;background:var(--teal);opacity:.6;width:0%;transition:width .8s ease"></div></div>
+            <div class="ssub">আয়ের <span id="sc-dn-pct">০</span>%</div>
+          </div>
+        </div>
+
+        <!-- Goals Preview -->
+        <div class="sh"><div class="sh-title">আর্থিক লক্ষ্য</div><button class="sh-link" onclick="go('goals')">সব দেখুন</button></div>
+        <div class="gscroll" id="home-goals"></div>
+
+        <!-- Bills -->
+        <div class="sh"><div class="sh-title">আসন্ন বিল</div></div>
+        <div class="clist" id="home-bills"></div>
+
+        <!-- Zakat Banner -->
+        <div class="sh"><div class="sh-title">যাকাত স্মরণিকা</div><button class="sh-link" onclick="go('islamic')">বিস্তারিত</button></div>
+        <div class="zk-banner">
+          <div class="zk-orb1"></div><div class="zk-orb2"></div>
+          <div class="zk-top">
+            <div><div class="zk-lbl">🌙 ইসলামিক অর্থায়ন</div><div style="font-size:16px;font-weight:700;margin-top:3px">যাকাত প্রদেয়</div></div>
+            <div class="zk-bdg" id="zkDaysLeft">৪২ দিন বাকি</div>
+          </div>
+          <div class="zk-amount" id="home-zk-amt">৳০</div>
+          <div class="zk-row">
+            <div class="zk-stat"><div class="zk-slbl">যাকাতযোগ্য সম্পদ</div><div class="zk-sval" id="zkAssets">৳৪,২০,০০০</div></div>
+            <div class="zk-stat"><div class="zk-slbl">নিসাব সীমা</div><div class="zk-sval" id="zkNisab">৳১,১২,০০০</div></div>
+          </div>
+          <button class="zk-btn" onclick="go('islamic')">যাকাত হিসাব করুন ও পরিশোধ করুন →</button>
+        </div>
+
+        <!-- Mini Chart -->
+        <div class="sh"><div class="sh-title">মাসিক ট্রেন্ড</div><button class="sh-link" onclick="go('reports')">প্রতিবেদন</button></div>
+        <div class="chart-card">
+          <div class="cc-hdr">
+            <span class="cc-title">আয় বনাম ব্যয় (২০২৫)</span>
+            <div class="tabs">
+              <button class="tab on" data-mode="month">মাস</button>
+              <button class="tab" data-mode="week">সপ্তাহ</button>
+            </div>
+          </div>
+          <div class="bar-wrap" id="mini-chart"></div>
+          <div class="leg-row">
+            <div class="leg-item"><div class="leg-dot" style="background:var(--g5)"></div>আয়</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>ব্যয়</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--gold-m)"></div>সঞ্চয়</div>
+          </div>
+          <div class="chart-tip" id="mini-tip"></div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="sh"><div class="sh-title">সাম্প্রতিক লেনদেন</div><button class="sh-link" onclick="go('ledger')">সব দেখুন</button></div>
+        <div id="home-tx"></div>
+        <div class="gap14"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- LEDGER SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="screen" id="s-ledger" role="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="back-btn" onclick="go('home')">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div><div class="tb-name">লেনদেন</div><div class="tb-sub" id="ldg-count">সকল রেকর্ড</div></div>
+      </div>
+      <div class="tb-acts"><button class="icon-btn" onclick="openAdd('ব্যয়')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
+    </div>
+    <div class="srch">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="tx-srch" placeholder="লেনদেন খুঁজুন…" oninput="setSearch(this.value)">
+    </div>
+    <div class="frow">
+      <button class="fchip on" data-filter="all" onclick="setFilter('all',this)">সব</button>
+      <button class="fchip" data-filter="আয়" onclick="setFilter('আয়',this)">আয়</button>
+      <button class="fchip" data-filter="ব্যয়" onclick="setFilter('ব্যয়',this)">ব্যয়</button>
+      <button class="fchip" data-filter="দান" onclick="setFilter('দান',this)">দান</button>
+      <button class="fchip" data-filter="বেতন" onclick="setFilter('বেতন',this)">বেতন</button>
+      <button class="fchip" data-filter="খাবার" onclick="setFilter('খাবার',this)">খাবার</button>
+      <button class="fchip" data-filter="পরিবহন" onclick="setFilter('পরিবহন',this)">পরিবহন</button>
+      <button class="fchip" data-filter="স্বাস্থ্য" onclick="setFilter('স্বাস্থ্য',this)">স্বাস্থ্য</button>
+    </div>
+    <div class="lsum">
+      <div class="lsbox" style="background:var(--g1)"><div class="lslbl" style="color:var(--g6)">আয়</div><div class="lsval" style="color:var(--g6)" id="ls-i">৳০</div></div>
+      <div class="lsbox" style="background:var(--red-l)"><div class="lslbl" style="color:var(--red)">ব্যয়</div><div class="lsval" style="color:var(--red)" id="ls-e">৳০</div></div>
+      <div class="lsbox" style="background:var(--n0)"><div class="lslbl" style="color:var(--n5)">ব্যালেন্স</div><div class="lsval" id="ls-b">৳০</div></div>
+    </div>
+    <div class="scroll" style="padding:8px 0"><div id="ldg-list"></div></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- REPORTS SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="screen" id="s-reports" role="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="back-btn" onclick="go('home')">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div><div class="tb-name">প্রতিবেদন</div><div class="tb-sub">আর্থিক বিশ্লেষণ</div></div>
+      </div>
+      <div class="tb-acts">
+        <button class="icon-btn" onclick="exportPDF()" title="PDF ডাউনলোড">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="icon-btn" onclick="exportCSV()" title="CSV ডাউনলোড">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="scroll" style="padding:14px 0">
+      <!-- Reports content -->
+      <div class="chart-card">
+        <div class="cc-hdr">
+          <span class="cc-title" id="rpt-title">মাসিক আয় ও ব্যয়</span>
+          <div class="tabs">
+            <button class="tab on" data-mode="month" onclick="switchRpt('month',this)">মাস</button>
+            <button class="tab" data-mode="cat" onclick="switchRpt('cat',this)">বিভাগ</button>
+            <button class="tab" data-mode="save" onclick="switchRpt('save',this)">সঞ্চয়</button>
+          </div>
+        </div>
+        <div class="bar-wrap" id="rpt-chart"></div>
+        <div class="leg-row" id="rpt-legend"></div>
+        <div class="chart-tip" id="rpt-tip"></div>
+      </div>
+      <div class="gap14"></div>
+      <div class="drow">
+        <div class="dcard"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="19" fill="none" stroke="var(--n2)" stroke-width="7"/><circle cx="26" cy="26" r="19" fill="none" stroke="var(--amb)" stroke-width="7" stroke-dasharray="119.38" stroke-dashoffset="29.8" stroke-linecap="round" transform="rotate(-90 26 26)"/></svg><div class="dval">৭৫%</div><div class="dlbl">বাজেট ব্যবহার</div></div>
+        <div class="dcard"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="19" fill="none" stroke="var(--n2)" stroke-width="7"/><circle cx="26" cy="26" r="19" fill="none" stroke="var(--g5)" stroke-width="7" stroke-dasharray="119.38" stroke-dashoffset="72.8" stroke-linecap="round" transform="rotate(-90 26 26)"/></svg><div class="dval" id="d-sv">৩৯%</div><div class="dlbl">সঞ্চয় হার</div></div>
+        <div class="dcard"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="19" fill="none" stroke="var(--n2)" stroke-width="7"/><circle cx="26" cy="26" r="19" fill="none" stroke="var(--pur)" stroke-width="7" stroke-dasharray="119.38" stroke-dashoffset="117.4" stroke-linecap="round" transform="rotate(-90 26 26)"/></svg><div class="dval" id="d-dn">১.৬%</div><div class="dlbl">দানের হার</div></div>
+        <div class="dcard"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="19" fill="none" stroke="var(--n2)" stroke-width="7"/><circle cx="26" cy="26" r="19" fill="none" stroke="var(--gold-m)" stroke-width="7" stroke-dasharray="119.38" stroke-dashoffset="22.7" stroke-linecap="round" transform="rotate(-90 26 26)"/></svg><div class="dval">৮১%</div><div class="dlbl">লক্ষ্য অগ্রগতি</div></div>
+      </div>
+      <div class="gap14"></div>
+      <div class="chart-card">
+        <div class="cc-hdr"><span class="cc-title">ব্যয়ের বিভাগ বিশ্লেষণ</span></div>
+        <div class="pie-wrap">
+          <canvas id="pie-cv" width="140" height="140" style="cursor:pointer;flex-shrink:0"></canvas>
+          <div class="pie-leg" id="pie-leg"></div>
+        </div>
+        <div class="pie-tip" id="pie-tip"></div>
+      </div>
+      <div class="gap14"></div>
+      <div style="padding:0 16px 8px"><div style="font-size:15px;font-weight:700;color:var(--n8)">বাজেট ট্র্যাকার</div></div>
+      <div class="clist" id="budget-list"></div>
+      <div class="gap14"></div>
+      <div class="chart-card">
+        <div class="cc-hdr"><span class="cc-title">মাসিক সারসংক্ষেপ</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;font-size:11px;font-weight:700;color:var(--n5);text-transform:uppercase;letter-spacing:.4px;padding:7px 0;border-bottom:2px solid var(--n2)">
+          <div>মাস</div><div style="text-align:right;color:var(--g6)">আয়</div><div style="text-align:right;color:var(--red)">ব্যয়</div><div style="text-align:right;color:var(--g7)">সঞ্চয়</div>
+        </div>
+        <div id="monthly-tbl"></div>
+      </div>
+      <div class="gap14"></div>
+      <div style="padding:0 16px 8px"><div style="font-size:15px;font-weight:700;color:var(--n8)">দান প্রতিবেদন</div></div>
+      <div class="clist" id="don-rpt"></div>
+      <div class="gap14"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- ASSETS SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="screen" id="s-assets" role="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="back-btn" onclick="go('home')">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div><div class="tb-name">সম্পদ ও দায়</div><div class="tb-sub">নেট ওয়ার্থ বিশ্লেষণ</div></div>
+      </div>
+    </div>
+    <div class="scroll" style="padding:14px 0">
+      <div class="nw-hero">
+        <div class="nw-lbl">মোট নেট ওয়ার্থ</div>
+        <div class="nw-val" id="nw-val">৳৮,৪৫,২০০</div>
+        <div class="nw-sub">↑ গত মাসের চেয়ে ৳১২,৪০০ বেশি</div>
+        <div class="nw-spark" id="nw-spark"></div>
+      </div>
+      <div class="nw-bar-card">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--n5);margin-bottom:7px">
+          <span style="color:var(--g5)">সম্পদ (৯২.৫%)</span><span style="color:var(--red)">দায় (৭.৫%)</span>
+        </div>
+        <div class="nw-stk"><div class="nw-stk-a" id="nw-ba" style="width:0%"></div><div class="nw-stk-l" id="nw-bl" style="width:0%"></div></div>
+        <div style="display:flex;gap:14px;margin-top:9px">
+          <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--n6)"><div style="width:9px;height:9px;border-radius:3px;background:var(--g4)"></div>সম্পদ</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--n6)"><div style="width:9px;height:9px;border-radius:3px;background:var(--red)"></div>দায়</div>
+        </div>
+      </div>
+      <div class="chart-card" style="margin-top:0">
+        <div class="cc-hdr"><span class="cc-title">সম্পদ বরাদ্দ</span></div>
+        <div class="pie-wrap">
+          <canvas id="asset-cv" width="140" height="140" style="flex-shrink:0"></canvas>
+          <div class="pie-leg" id="asset-leg"></div>
+        </div>
+      </div>
+      <div class="sh"><div class="sh-title">সম্পদ</div><button class="sh-link" onclick="toast('শীঘ্রই আসছে…','warn')">+ যোগ করুন</button></div>
+      <div class="clist" id="asset-list"></div>
+      <div class="sh"><div class="sh-title">দায়</div></div>
+      <div class="clist" id="liab-list"></div>
+      <div class="gap14"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- SAVINGS & INVESTMENT SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="screen" id="s-savings" role="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="back-btn" onclick="go('home')">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div><div class="tb-name">সঞ্চয় ও বিনিয়োগ</div><div class="tb-sub">আর্থিক বৃদ্ধি ট্র্যাকার</div></div>
+      </div>
+    </div>
+    <div class="scroll" style="padding:14px 0">
+      <div class="savings-hero">
+        <div class="savings-total">
+          <div class="savings-label">মোট সঞ্চয়</div>
+          <div class="savings-amount" id="savingsTotal">৳০</div>
+        </div>
+        <div class="savings-stats">
+          <div class="savings-stat">
+            <div class="savings-stat-value" id="savingsRate">০%</div>
+            <div class="savings-stat-label">সঞ্চয় হার</div>
+          </div>
+          <div class="savings-stat">
+            <div class="savings-stat-value" id="investmentTotal">৳০</div>
+            <div class="savings-stat-label">মোট বিনিয়োগ</div>
+          </div>
+          <div class="savings-stat">
+            <div class="savings-stat-value" id="savingsGrowth">+০%</div>
+            <div class="savings-stat-label">বৃদ্ধি হার</div>
+          </div>
+        </div>
+      </div>
+      <div class="sh"><div class="sh-title">সঞ্চয় হিসাব</div></div>
+      <div class="clist" id="savings-list"></div>
+      <div class="sh"><div class="sh-title">বিনিয়োগ পোর্টফোলিও</div></div>
+      <div class="clist" id="investment-list"></div>
+      <div class="gap14"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- GOALS SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="screen" id="s-goals" role="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="back-btn" onclick="go('home')">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div><div class="tb-name">আর্থিক লক্ষ্য</div><div class="tb-sub">আপনার সঞ্চয় লক্ষ্য</div></div>
+      </div>
+      <div class="tb-acts"><button class="icon-btn" onclick="toast('নতুন লক্ষ্য — শীঘ্রই','warn')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;padding:13px 16px 0">
+      <div style="background:var(--card);border-radius:14px;padding:11px;text-align:center;box-shadow:var(--s2)"><div style="font-size:21px;font-weight:800;color:var(--g6)" id="g-cnt">০</div><div style="font-size:11px;color:var(--n5);margin-top:1px">সক্রিয় লক্ষ্য</div></div>
+      <div style="background:var(--card);border-radius:14px;padding:11px;text-align:center;box-shadow:var(--s2)"><div style="font-size:17px;font-weight:800;color:var(--amb)" id="g-tot">৳০</div><div style="font-size:11px;color:var(--n5);margin-top:1px">মোট জমা</div></div>
+      <div style="background:var(--card);border-radius:14px;padding:11px;text-align:center;box-shadow:var(--s2)"><div style="font-size:21px;font-weight:800;color:var(--g6)" id="g-avg">০%</div><div style="font-size:11px;color:var(--n5);margin-top:1px">গড় অগ্রগতি</div></div>
+    </div>
+    <div class="scroll" style="padding:13px 0"><div id="goals-list"></div><div class="gap14"></div></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- ISLAMIC SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="screen" id="s-islamic" role="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="back-btn" onclick="go('home')">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div><div class="tb-name">ইসলামিক অর্থায়ন</div><div class="tb-sub">যাকাত ও দান ট্র্যাকার</div></div>
+      </div>
+    </div>
+    <div class="scroll" style="padding:0 0 14px">
+      <div class="isl-hdr">
+        <div style="font-size:34px;margin-bottom:7px">🌙</div>
+        <div style="font-size:20px;font-weight:800">যাকাত ক্যালকুলেটর</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.65);margin-top:3px">১৪৪৬ হিজরি — স্বয়ংক্রিয় হিসাব</div>
+      </div>
+      <div class="sh"><div class="sh-title">নিসাব (বর্তমান মূল্য)</div></div>
+      <div class="nicard">
+        <div class="ni-row"><span class="ni-k">🥇 সোনার নিসাব (৮৫ গ্রাম)</span><span class="ni-v" id="nisabGold">৳১,১২,০০০</span></div>
+        <div class="ni-row"><span class="ni-k">🪙 রুপার নিসাব (৫৯৫ গ্রাম)</span><span class="ni-v" id="nisabSilver">৳৮৪,০০০</span></div>
+        <div class="ni-row"><span class="ni-k">📊 সোনার মূল্য (প্রতি গ্রাম)</span><span class="ni-v" id="goldPrice">৳৮,৫০০</span></div>
+        <div class="ni-row"><span class="ni-k">✓ নির্বাচিত নিসাব</span><span class="ni-v" style="color:var(--g6)" id="nisabSelected">সোনা</span></div>
+      </div>
+      <div class="sh"><div class="sh-title">যাকাতযোগ্য সম্পদ</div></div>
+      <div class="zc-card">
+        <div class="zc-row"><span class="zc-k">💵 নগদ অর্থ</span><input class="zc-inp" type="number" id="zc-cash" value="28000" oninput="calcZ()"></div>
+        <div class="zc-row"><span class="zc-k">🏦 ব্যাংক জমা</span><input class="zc-inp" type="number" id="zc-bank" value="192000" oninput="calcZ()"></div>
+        <div class="zc-row"><span class="zc-k">🥇 স্বর্ণ (মূল্য)</span><input class="zc-inp" type="number" id="zc-gold" value="297500" oninput="calcZ()"></div>
+        <div class="zc-row"><span class="zc-k">🪙 রুপা (মূল্য)</span><input class="zc-inp" type="number" id="zc-silver" value="0" oninput="calcZ()"></div>
+        <div class="zc-row"><span class="zc-k">📈 বিনিয়োগ</span><input class="zc-inp" type="number" id="zc-inv" value="302500" oninput="calcZ()"></div>
+        <div class="zc-row"><span class="zc-k">💼 ব্যবসায়িক পণ্য</span><input class="zc-inp" type="number" id="zc-biz" value="0" oninput="calcZ()"></div>
+        <div class="zc-row"><span class="zc-k">🔴 বাদ: ঋণ</span><input class="zc-inp" type="number" id="zc-debt" value="74800" oninput="calcZ()"></div>
+        <div class="zr-box">
+          <div class="zc-row" style="border:none;padding:3px 0"><span class="zc-k" style="font-weight:700;color:var(--n8)">মোট যাকাতযোগ্য সম্পদ</span><span class="zc-v" id="zc-total">৳০</span></div>
+          <div class="zc-row" style="border:none;padding:3px 0"><span class="zc-k">নিসাবের উপরে?</span><span class="zc-v" id="zc-elig">…</span></div>
+          <div class="zc-row" style="border:none;padding:3px 0"><span class="zc-k" style="font-weight:700;font-size:14px;color:var(--pur)">প্রদেয় যাকাত (২.৫%)</span><span class="zc-v hi" id="zc-due">৳০</span></div>
+        </div>
+      </div>
+      <div style="padding:13px 16px 0"><button class="pbtn pur" onclick="payZakat()">✓ যাকাত পরিশোধ করুন → দানে লগ হবে</button></div>
+      <div class="sh"><div class="sh-title">🌙 রমজান দান পরিকল্পনা ২০২৬</div></div>
+      <div class="plan-card">
+        <div class="plan-row"><span class="plan-k">লক্ষ্য দান</span><span class="plan-v">৳৫০,০০০</span></div>
+        <div class="plan-row"><span class="plan-k">এখন পর্যন্ত জমা</span><span class="plan-v" style="color:var(--g6)">৳৮,৫০০</span></div>
+        <div class="plan-row"><span class="plan-k">প্রতিদিনের লক্ষ্য</span><span class="plan-v">৳১,৩৮৩</span></div>
+        <div style="margin-top:9px"><div class="pbar"><div class="pfill" style="width:17%;background:var(--pur)"></div></div><div style="font-size:12px;color:var(--n5);margin-top:3px">১৭% — ৳৪১,৫০০ বাকি</div></div>
+      </div>
+      <div class="sh"><div class="sh-title">🐄 কুরবানি সঞ্চয় ২০২৬</div></div>
+      <div class="plan-card">
+        <div class="plan-row"><span class="plan-k">আনুমানিক খরচ</span><span class="plan-v">৳৩৫,০০০</span></div>
+        <div class="plan-row"><span class="plan-k">জমা আছে</span><span class="plan-v" style="color:var(--g6)">৳১৫,০০০</span></div>
+        <div class="plan-row"><span class="plan-k">প্রতি মাসে লক্ষ্য</span><span class="plan-v">৳২,৫০০</span></div>
+        <div style="margin-top:9px"><div class="pbar"><div class="pfill" style="width:43%;background:var(--gold-m)"></div></div><div style="font-size:12px;color:var(--n5);margin-top:3px">৪৩% — আর ৮ মাস বাকি</div></div>
+      </div>
+      <div class="sh"><div class="sh-title">দানের ইতিহাস</div></div>
+      <div class="clist" id="don-hist"></div>
+      <div class="sh"><div class="sh-title">যাকাত ইতিহাস</div></div>
+      <div class="clist">
+        <div class="don-item"><div class="don-ico" style="background:#EDE9FE">⭐</div><div><div class="don-nm">যাকাতুল মাল ১৪৪৫</div><div class="don-sub">পরিশোধিত — ১৮ মার্চ ২০২৪</div></div><div class="don-amt">৳৮,২০০</div></div>
+        <div class="don-item"><div class="don-ico" style="background:#EDE9FE">⭐</div><div><div class="don-nm">ফিতরা ১৪৪৫</div><div class="don-sub">পরিশোধিত — ৮ এপ্রিল ২০২৪</div></div><div class="don-amt">৳১,০৫০</div></div>
+      </div>
+      <div class="gap14"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- DEBT SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="screen" id="s-debt" role="main">
+    <div class="debt-app-container">
+
+      <!-- DEBT HEADER -->
+      <header class="debt-header">
+        <button class="debt-back-btn" onclick="go('home')" aria-label="Back">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <h1 class="debt-logo">দেনা-পাওনা</h1>
+        <button class="debt-save-btn" id="debtSaveBtn" aria-label="সংরক্ষণ করুন">
+          <i class="fa-solid fa-floppy-disk"></i>
+        </button>
+      </header>
+
+      <!-- DEBT HOME VIEW -->
+      <main id="debtHomeView">
+
+        <!-- SUMMARY -->
+        <section class="debt-summary">
+          <div class="debt-card income">
+            <div class="debt-icon"><i class="fa-solid fa-download"></i></div>
+            <div class="debt-text">
+              <small>মোট পাওনা</small>
+              <h2 id="debtTotalReceivable">৳ ০</h2>
+              <p>সকল ব্যক্তির কাছে থেকে</p>
+            </div>
+          </div>
+          <div class="debt-card expense">
+            <div class="debt-icon"><i class="fa-solid fa-upload"></i></div>
+            <div class="debt-text">
+              <small>মোট দেনা</small>
+              <h2 id="debtTotalPayable">৳ ০</h2>
+              <p>সকল ব্যক্তির কাছে</p>
+            </div>
+          </div>
+          <div class="debt-card balance">
+            <div class="debt-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+            <div class="debt-text">
+              <small>নেট ব্যালেন্স</small>
+              <h2 id="debtNetBalance">৳ ০</h2>
+              <p>পাওনা - দেনা</p>
+            </div>
+          </div>
+          <div class="debt-card people">
+            <div class="debt-icon"><i class="fa-solid fa-user-group"></i></div>
+            <div class="debt-text">
+              <small>মোট ব্যক্তি</small>
+              <h2 id="debtPeopleCount">০</h2>
+              <p>সক্রিয় লেনদেনকারী</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- QUICK ACTIONS -->
+        <section class="debt-actions">
+          <div class="debt-action" id="debtActionNewTxn">
+            <div class="debt-circle green"><i class="fa-solid fa-money-bill-wave"></i></div>
+            <p>নতুন লেনদেন</p>
+          </div>
+          <div class="debt-action" id="debtActionNewPerson">
+            <div class="debt-circle blue"><i class="fa-solid fa-user-plus"></i></div>
+            <p>নতুন ব্যক্তি</p>
+          </div>
+          <div class="debt-action" id="debtActionPeople">
+            <div class="debt-circle purple"><i class="fa-solid fa-users"></i></div>
+            <p>ব্যক্তি</p>
+          </div>
+          <div class="debt-action" id="debtActionReport">
+            <div class="debt-circle orange"><i class="fa-solid fa-chart-column"></i></div>
+            <p>রিপোর্ট</p>
+          </div>
+        </section>
+
+        <!-- SEARCH -->
+        <section class="debt-search-section">
+          <div class="debt-search-box">
+            <div class="debt-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="debtSearchInput" placeholder="নাম বা মোবাইল দিয়ে খুঁজুন...">
+            </div>
+            <button class="debt-filter-btn" id="debtFilterBtn">
+              <i class="fa-solid fa-filter"></i>
+              ফিল্টার
+            </button>
+          </div>
+          <div class="debt-filter-row" id="debtFilterRow" hidden>
+            <button class="debt-chip active" data-filter="all">সব</button>
+            <button class="debt-chip" data-filter="receive">পাওনা</button>
+            <button class="debt-chip" data-filter="give">দেনা</button>
+          </div>
+        </section>
+
+        <!-- RECENT TRANSACTIONS -->
+        <section class="debt-recent">
+          <div class="debt-title">
+            <h2><i class="fa-regular fa-rectangle-list"></i> সাম্প্রতিক লেনদেন</h2>
+            <a href="#" id="debtViewAllBtn">সব দেখুন →</a>
+          </div>
+          <div class="debt-list" id="debtRecentList"></div>
+          <div class="debt-empty-state" id="debtRecentEmpty" hidden>
+            <i class="fa-regular fa-folder-open"></i>
+            <p>কোনো লেনদেন পাওয়া যায়নি</p>
+          </div>
+        </section>
+      </main>
+
+      <!-- DEBT PEOPLE VIEW -->
+      <section class="debt-person-section" id="debtPeopleView" hidden>
+        <div class="debt-section-header">
+          <h2>👥 ব্যক্তি তালিকা</h2>
+          <span id="debtPeopleCountLabel">০ জন</span>
+        </div>
+        <div class="debt-people-list" id="debtPersonList"></div>
+        <div class="debt-empty-state" id="debtPeopleEmpty" hidden>
+          <i class="fa-regular fa-user"></i>
+          <p>এখনো কোনো ব্যক্তি যোগ করা হয়নি</p>
+        </div>
+      </section>
+
+      <!-- DEBT FAB -->
+      <button class="debt-fab" id="debtFabAdd">
+        <i class="fa-solid fa-plus"></i>
+        নতুন লেনদেন
+      </button>
+
+      <!-- DEBT MODALS -->
+      <div class="debt-modal" id="debtTransactionModal">
+        <div class="debt-modal-content">
+          <div class="debt-drag-bar"></div>
+          <h2>💸 নতুন লেনদেন</h2>
+          <p class="debt-modal-sub">একটি ব্যক্তি নির্বাচন করে লেনদেনের তথ্য দিন</p>
+          <form id="debtTransactionForm" novalidate>
+            <div class="debt-form-group">
+              <label for="debtPersonSelect">👤 ব্যক্তি</label>
+              <select id="debtPersonSelect" required>
+                <option value="">ব্যক্তি নির্বাচন করুন</option>
+              </select>
+              <span class="debt-form-hint" id="debtPersonHint">অনুগ্রহ করে একজন ব্যক্তি নির্বাচন করুন</span>
+            </div>
+            <div class="debt-form-group">
+              <label>📥 লেনদেনের ধরন</label>
+              <div class="debt-type-group">
+                <button type="button" class="debt-type-btn active" data-type="receive">📥 পাওনা</button>
+                <button type="button" class="debt-type-btn" data-type="give">📤 দেনা</button>
+              </div>
+            </div>
+            <div class="debt-form-group">
+              <label for="debtAmountInput">💰 টাকার পরিমাণ</label>
+              <input type="number" id="debtAmountInput" min="1" step="1" placeholder="৳ 0" required>
+              <span class="debt-form-hint" id="debtAmountHint">সঠিক পরিমাণ লিখুন</span>
+            </div>
+            <div class="debt-form-group">
+              <label for="debtMethodSelect">💳 পেমেন্ট মাধ্যম</label>
+              <select id="debtMethodSelect">
+                <option>Cash</option>
+                <option>bKash</option>
+                <option>Nagad</option>
+                <option>Bank</option>
+              </select>
+            </div>
+            <div class="debt-form-group">
+              <label for="debtDueDateInput">📅 নির্ধারিত তারিখ</label>
+              <input type="date" id="debtDueDateInput">
+            </div>
+            <div class="debt-form-group">
+              <label for="debtRemarkInput">📝 মন্তব্য</label>
+              <textarea id="debtRemarkInput" rows="3" placeholder="কিছু লিখুন..."></textarea>
+            </div>
+            <div class="debt-modal-actions">
+              <button type="button" class="debt-cancel-btn" data-close="debtTransactionModal">বাতিল</button>
+              <button type="submit" class="debt-save-btn">সংরক্ষণ করুন</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="debt-modal" id="debtPersonModal">
+        <div class="debt-modal-content">
+          <div class="debt-drag-bar"></div>
+          <h2>👤 নতুন ব্যক্তি</h2>
+          <p class="debt-modal-sub">নাম ও মোবাইল নম্বর দিয়ে নতুন ব্যক্তি যোগ করুন</p>
+          <form id="debtPersonForm" novalidate>
+            <div class="debt-form-group">
+              <label for="debtPersonNameInput">নাম</label>
+              <input type="text" id="debtPersonNameInput" placeholder="যেমনঃ রাসেল" required>
+              <span class="debt-form-hint" id="debtNameHint">অনুগ্রহ করে একটি নাম লিখুন</span>
+            </div>
+            <div class="debt-form-group">
+              <label for="debtPersonPhoneInput">মোবাইল নম্বর</label>
+              <input type="tel" id="debtPersonPhoneInput" placeholder="01XXXXXXXXX">
+            </div>
+            <div class="debt-modal-actions">
+              <button type="button" class="debt-cancel-btn" data-close="debtPersonModal">বাতিল</button>
+              <button type="submit" class="debt-save-btn">যোগ করুন</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="debt-toast" id="debtToast"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- NOTIFICATIONS SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="screen" id="s-notifications" role="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="back-btn" onclick="go('home')">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div><div class="tb-name">বিজ্ঞপ্তি</div><div class="tb-sub">সব আপডেট</div></div>
+      </div>
+      <div class="tb-acts"><button class="icon-btn" onclick="markAllRead()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+    </div>
+    <div class="scroll" style="padding:13px 0"><div class="clist" id="notif-list"></div><div class="gap14"></div></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- SETTINGS SCREEN -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <div class="screen" id="s-settings" role="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="back-btn" onclick="go('home')">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div><div class="tb-name">সেটিংস</div><div class="tb-sub">অ্যাপ কনফিগারেশন</div></div>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="prof-hero">
+        <div class="prof-av" id="settingsAvatar">👩</div>
+        <div class="prof-name" id="settingsName">ব্যবহারকারী</div>
+        <div class="prof-phone" id="settingsPhone">+৮৮০ ১৭১২-৩৪৫৬৭৮</div>
+      </div>
+      <div class="set-grp">
+        <div class="set-item" onclick="showPin()"><div class="si-ico" style="background:#FDECEA">🔐</div><div><div class="si-lbl">পিন লক</div><div class="si-sub">নিরাপত্তা পিন পরিবর্তন</div></div><div class="si-arr">›</div></div>
+        <div class="set-item"><div class="si-ico" style="background:#E0F5F7">👆</div><div><div class="si-lbl">আঙুলের ছাপ</div><div class="si-sub">বায়োমেট্রিক লগইন</div></div><button class="tog on" onclick="this.classList.toggle('on')"><div class="tog-k"></div></button></div>
+      </div>
+      <div class="set-grp">
+        <div class="set-item" onclick="exportCSV()"><div class="si-ico" style="background:var(--g1)">📊</div><div><div class="si-lbl">CSV রপ্তানি</div><div class="si-sub">Excel এ ডাউনলোড</div></div><div class="si-arr">›</div></div>
+        <div class="set-item" onclick="exportJSON()"><div class="si-ico" style="background:var(--pur-l)">📦</div><div><div class="si-lbl">JSON ব্যাকআপ</div><div class="si-sub">সম্পূর্ণ ডেটা ব্যাকআপ</div></div><div class="si-arr">›</div></div>
+        <div class="set-item" onclick="exportPDF()"><div class="si-ico" style="background:var(--amb-l)">📄</div><div><div class="si-lbl">PDF প্রতিবেদন</div><div class="si-sub">মাসিক বিবৃতি</div></div><div class="si-arr">›</div></div>
+      </div>
+      <div class="set-grp">
+        <div class="set-item"><div class="si-ico" style="background:#FDECEA">🔔</div><div><div class="si-lbl">বিল রিমাইন্ডার</div></div><button class="tog on" onclick="this.classList.toggle('on')"><div class="tog-k"></div></button></div>
+        <div class="set-item"><div class="si-ico" style="background:var(--g1)">🌙</div><div><div class="si-lbl">যাকাত রিমাইন্ডার</div></div><button class="tog on" onclick="this.classList.toggle('on')"><div class="tog-k"></div></button></div>
+      </div>
+      <div class="set-grp">
+        <div class="set-item" onclick="resetData()"><div class="si-ico" style="background:#FDECEA">🗑️</div><div><div class="si-lbl" style="color:var(--red)">ডেটা মুছুন</div><div class="si-sub">সব তথ্য মুছবে</div></div><div class="si-arr">›</div></div>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- MODALS -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+
+  <!-- ADD TRANSACTION MODAL -->
+  <div class="overlay" id="add-overlay" onclick="closeModal(event,'add-overlay')">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sh-handle"></div>
+      <div class="sh-title">লেনদেন যোগ করুন</div>
+      <div class="type-tog">
+        <button class="ttbtn" id="tp-আয়" onclick="setType('আয়')">↑ আয়</button>
+        <button class="ttbtn" id="tp-ব্যয়" onclick="setType('ব্যয়')">↓ ব্যয়</button>
+        <button class="ttbtn" id="tp-দান" onclick="setType('দান')">♥ দান</button>
+      </div>
+      <div class="fg"><label class="flbl">পরিমাণ (৳)</label><input class="finput big" type="number" id="f-amt" placeholder="০" min="0"></div>
+      <div class="fg"><label class="flbl">বিবরণ</label><input class="finput" type="text" id="f-desc" placeholder="যেমন: মাসিক বেতন…"></div>
+      <div class="fg"><label class="flbl">বিভাগ</label><div class="cgrid" id="cat-grid"></div></div>
+      <div class="fg"><label class="flbl">তারিখ</label><input class="finput" type="date" id="f-date"></div>
+      <div class="fg"><label class="flbl">নোট (ঐচ্ছিক)</label><input class="finput" type="text" id="f-note" placeholder="অতিরিক্ত তথ্য…"></div>
+      <button class="pbtn" onclick="saveTx()">সংরক্ষণ করুন</button>
+    </div>
+  </div>
+
+  <!-- TRANSACTION DETAIL MODAL -->
+  <div class="overlay" id="det-overlay" onclick="closeModal(event,'det-overlay')">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sh-handle"></div>
+      <div id="det-content"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- BOTTOM NAVIGATION -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <nav class="bottom-nav" role="navigation" aria-label="প্রধান নেভিগেশন">
+    <button class="nav-btn on" id="nb-home" onclick="go('home')">
+      <div class="nav-pip"></div>
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>হোম</span>
+    </button>
+    <button class="nav-btn" id="nb-ledger" onclick="go('ledger')">
+      <div class="nav-pip"></div>
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span>লেনদেন</span>
+    </button>
+    <div class="nav-fab-cell">
+      <button class="fab" onclick="openAdd('ব্যয়')" aria-label="নতুন লেনদেন">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+    <button class="nav-btn" id="nb-reports" onclick="go('reports')">
+      <div class="nav-pip"></div>
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>প্রতিবেদন</span>
+    </button>
+    <button class="nav-btn" id="nb-debt" onclick="go('debt')">
+      <div class="nav-pip"></div>
+      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><line x1="2" y1="7" x2="22" y2="7"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      <span>দেনা-পাওনা</span>
+    </button>
+  </nav>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- SCRIPTS -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
